@@ -1,0 +1,92 @@
+const { Client, LocalAuth } = require('whatsapp-web.js');
+const qrcode = require('qrcode-terminal');
+
+const client = new Client({
+  authStrategy: new LocalAuth()
+});
+
+qrcode.generate = qrcode.generate || require('qrcode-terminal').generate;
+
+client.on('qr', qr => {
+  qrcode.generate(qr, { small: true });
+});
+
+client.on('ready', () => {
+  console.log('🌸 Hina está online!');
+});
+
+const piadas = [
+  "😂 O computador foi ao médico porque estava com vírus.",
+  "😂 Eu contaria uma piada sobre UDP, mas talvez você não receba.",
+  "😂 Qual o animal mais antigo? A zebra, porque é preto e branco."
+];
+
+client.on('message', async msg => {
+  const texto = msg.body.toLowerCase();
+
+  if (texto === '/hina') {
+    return msg.reply(`
+🌸 HINA BOT 🌸
+
+😂 /piada
+👥 /membros
+👑 /admins
+📜 /regras
+💬 /pergunta texto
+    `);
+  }
+
+  if (texto === '/piada') {
+    const aleatoria = piadas[Math.floor(Math.random() * piadas.length)];
+    return msg.reply(aleatoria);
+  }
+
+  if (texto === '/regras') {
+    return msg.reply(`
+📜 Regras:
+🚫 Sem spam
+🚫 Sem links suspeitos
+✅ Respeite todos
+    `);
+  }
+
+  if (texto === '/membros') {
+    const chat = await msg.getChat();
+
+    if (!chat.isGroup) {
+      return msg.reply('❌ Apenas em grupos.');
+    }
+
+    return msg.reply(
+      `👥 Temos ${chat.participants.length} membros no grupo!`
+    );
+  }
+
+  if (texto === '/admins') {
+    const chat = await msg.getChat();
+
+    if (!chat.isGroup) {
+      return msg.reply('❌ Apenas em grupos.');
+    }
+
+    const admins = chat.participants.filter(
+      p => p.isAdmin || p.isSuperAdmin
+    );
+
+    return msg.reply(
+      `👑 Existem ${admins.length} administradores neste grupo.`
+    );
+  }
+
+  if (texto.startsWith('/pergunta ')) {
+    const pergunta = msg.body.slice(10);
+
+    return msg.reply(
+      `🌸 Você perguntou: "${pergunta}"
+
+Sou a Hina versão inicial. Ainda não tenho IA real conectada, mas posso ganhar essa função depois!`
+    );
+  }
+});
+
+client.initialize();
